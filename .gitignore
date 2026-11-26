@@ -57,3 +57,6 @@ htmlcov/
 
 # Logs
 *.log
+
+# Base de datos local
+bd/movies.sqlite
