@@ -1,7 +1,10 @@
+import os
 from typing import Optional
 from fastapi import FastAPI, Body, Path, Query, Request, Response, HTTPException, Depends
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.security import HTTPBearer
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel, Field
 from user_jwt import createToken, validateToken
@@ -14,14 +17,40 @@ app = FastAPI(
     version="0.0.1",
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=['*'],
+    allow_methods=['*'],
+    allow_headers=['*'],
+)
+
 Base.metadata.create_all(bind=engine)
+
+ADMIN_EMAIL = 'admin@peliculas.com'
+ADMIN_PASSWORD = '123'
+
+
+def seed_movies():
+    db = Session()
+    try:
+        if db.query(ModelMovie).count() == 0:
+            db.add_all([
+                ModelMovie(title='Avatar', overview='Un marine parapléjico es enviado a la luna Pandora', year=2009, rating=7.8, category='Acción'),
+                ModelMovie(title='Coco', overview='Miguel viaja a la Tierra de los Muertos para conocer su historia', year=2017, rating=8.4, category='Animación'),
+            ])
+            db.commit()
+    finally:
+        db.close()
+
+
+seed_movies()
 
 
 class BearerJWT(HTTPBearer):
     async def __call__(self, request: Request):
         auth = await super().__call__(request)
         data = validateToken(auth.credentials)
-        if data['email'] != 'briandevita16@gmail.com':
+        if data['email'] != ADMIN_EMAIL:
             raise HTTPException(status_code=403, detail='Credenciales incorrectas')
 
 
@@ -41,15 +70,15 @@ class Movie(BaseModel):
 
 @app.post('/login', tags=['authentication'])
 def login(user: User):
-    if user.email == 'briandevita16@gmail.com' and user.password == '123':
-        token: str = createToken(user.dict())
-        print(token)
+    if user.email == ADMIN_EMAIL and user.password == ADMIN_PASSWORD:
+        token: str = createToken({'email': user.email})
         return JSONResponse(content=token)
+    raise HTTPException(status_code=401, detail='Email o contraseña incorrectos')
 
 
 @app.get('/', tags=['Inicio'])
 def read_root():
-    return HTMLResponse('<h2>Hola Mundo</h2>')
+    return RedirectResponse(url='/index.html')
 
 
 @app.get('/portal')
@@ -93,7 +122,7 @@ def get_movies_by_category(category: str = Query(min_length=3, max_length=15)):
         db.close()
 
 
-@app.post('/movies', tags=['Movies'], status_code=201)
+@app.post('/movies', tags=['Movies'], status_code=201, dependencies=[Depends(BearerJWT())])
 def create_movie(movie: Movie):
     db = Session()
     try:
@@ -108,7 +137,7 @@ def create_movie(movie: Movie):
         db.close()
 
 
-@app.put('/movies/{id}', tags=['Movies'], status_code=200)
+@app.put('/movies/{id}', tags=['Movies'], status_code=200, dependencies=[Depends(BearerJWT())])
 def update_movie(id: int, movie: Movie):
     db = Session()
     try:
@@ -126,7 +155,7 @@ def update_movie(id: int, movie: Movie):
         db.close()
 
 
-@app.delete('/movies/{id}', tags=['Movies'], status_code=200)
+@app.delete('/movies/{id}', tags=['Movies'], status_code=200, dependencies=[Depends(BearerJWT())])
 def delete_movie(id: int):
     db = Session()
     try:
@@ -138,3 +167,7 @@ def delete_movie(id: int):
         return JSONResponse(content={'message': 'Se ha eliminado la película'})
     finally:
         db.close()
+
+
+# En Vercel la CDN sirve public/ directamente; esto lo sirve en local con uvicorn.
+app.mount('/', StaticFiles(directory=os.path.join(os.path.dirname(__file__), 'public')), name='public')

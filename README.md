@@ -1,6 +1,12 @@
-# Proyecto FastAPI
+# API de películas con FastAPI
 
-API básica desarrollada con [FastAPI](https://fastapi.tiangolo.com/) y [Uvicorn](https://www.uvicorn.org/).
+API REST (CRUD de películas con autenticación JWT y SQLite) desarrollada con [FastAPI](https://fastapi.tiangolo.com/), más un frontend en HTML/CSS/JavaScript (`public/`) que la consume.
+
+- **App desplegada:** https://fastapi-peliculas.vercel.app
+- **Documentación:** https://fastapi-peliculas.vercel.app/docs
+- **Credenciales de prueba:** `admin@peliculas.com` / `123`
+
+> En Vercel la base SQLite se guarda en `/tmp`, así que se reinicia (con dos películas de ejemplo) en cada arranque en frío.
 
 ---
 
@@ -16,8 +22,8 @@ API básica desarrollada con [FastAPI](https://fastapi.tiangolo.com/) y [Uvicorn
 ### 1. Clonar el repositorio (si aún no lo tienes localmente)
 
 ```bash
-git clone https://github.com/Juanito-Diaz/FASTAPI.git
-cd FASTAPI
+git clone https://github.com/VicRa2004/fastapi-peliculas.git
+cd fastapi-peliculas
 ```
 
 ---
@@ -75,7 +81,7 @@ Inicia el servidor local con recarga automática:
 uvicorn main:app --reload
 ```
 
-El servidor estará corriendo en: **`http://127.0.0.1:8000`**
+El servidor estará corriendo en: **`http://127.0.0.1:8000`** (el frontend se sirve en la raíz).
 
 ---
 
@@ -85,3 +91,13 @@ FastAPI genera documentación interactiva automáticamente. Con el servidor corr
 
 - **Swagger UI:** [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 - **ReDoc:** [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)
+
+---
+
+## Despliegue en Vercel
+
+Vercel detecta FastAPI automáticamente (`main.py` con `app`) e instala `requirements.txt`; la carpeta `public/` se sirve como contenido estático.
+
+```bash
+npx vercel --prod
+```

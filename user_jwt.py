@@ -1,11 +1,17 @@
+import os
 import jwt
+from fastapi import HTTPException
+
+SECRET = os.environ.get('JWT_SECRET', 'misecret')
 
 
 def createToken(data: dict):
-    token: str = jwt.encode(payload=data, key='misecret', algorithm='HS256')
+    token: str = jwt.encode(payload=data, key=SECRET, algorithm='HS256')
     return token
 
 
 def validateToken(token: str) -> dict:
-    data: dict = jwt.decode(token, key='misecret', algorithms=['HS256'])
-    return data
+    try:
+        return jwt.decode(token, key=SECRET, algorithms=['HS256'])
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail='Token inválido')

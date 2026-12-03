@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo de películas · FastAPI</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Catálogo de películas</h1>
+    <p>Frontend que consume la API FastAPI con JWT · <a href="/docs" target="_blank">/docs</a></p>
+  </header>
+
+  <main>
+    <section id="login-section" class="card">
+      <h2>Iniciar sesión</h2>
+      <form id="login-form">
+        <label>Email <input type="email" id="email" value="admin@peliculas.com" required></label>
+        <label>Contraseña <input type="password" id="password" required></label>
+        <button type="submit">Entrar</button>
+      </form>
+    </section>
+
+    <section id="app-section" class="hidden">
+      <div class="toolbar">
+        <span id="session-info"></span>
+        <button id="logout" class="secondary">Cerrar sesión</button>
+      </div>
+
+      <div class="card">
+        <h2 id="form-title">Nueva película</h2>
+        <form id="movie-form">
+          <input type="hidden" id="movie-id">
+          <label>Título <input id="title" minlength="5" maxlength="60" required></label>
+          <label>Descripción <input id="overview" minlength="15" maxlength="100" required></label>
+          <div class="row">
+            <label>Año <input type="number" id="year" value="2024" required></label>
+            <label>Calificación <input type="number" id="rating" min="1" max="10" step="0.1" required></label>
+            <label>Categoría <input id="category" minlength="3" maxlength="15" required></label>
+          </div>
+          <div class="row">
+            <button type="submit" id="save-btn">Guardar</button>
+            <button type="button" id="cancel-edit" class="secondary hidden">Cancelar edición</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <h2>Películas</h2>
+          <button id="reload" class="secondary">Recargar</button>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Título</th><th>Descripción</th><th>Año</th><th>Rating</th><th>Categoría</th><th>Acciones</th></tr></thead>
+          <tbody id="movies"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div id="message" class="hidden"></div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
