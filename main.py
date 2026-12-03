@@ -170,4 +170,4 @@ def delete_movie(id: int):
 
 
 # En Vercel la CDN sirve public/ directamente; esto lo sirve en local con uvicorn.
-app.mount('/', StaticFiles(directory=os.path.join(os.path.dirname(__file__), 'public')), name='public')
+app.mount('/', StaticFiles(directory=os.path.join(os.path.dirname(__file__), 'public'), check_dir=False), name='public')

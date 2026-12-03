@@ -60,3 +60,4 @@ htmlcov/
 
 # Base de datos local
 bd/movies.sqlite
+.vercel
